@@ -1,284 +1,560 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Spesenabrechnung</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Max Heidegger AG Formulare – Spesenabrechnung</title>
+
+  <!-- Optional: wenn du ein zentrales CSS hast -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <style>
+    /* Fallback-Styles (falls css/style.css nicht existiert oder du schnell testen willst) */
+    :root{
+      --bg:#f5f7fb; --card:#fff; --line:#d9deea; --text:#1f2937; --muted:#6b7280;
+      --accent:#0f172a; --danger:#b91c1c;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.35}
+    .wrap{max-width:980px;margin:0 auto;padding:16px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 24px rgba(15,23,42,.06);padding:16px;margin-bottom:16px}
+    h1,h2,h3{margin:0 0 12px} h1{font-size:1.25rem} h2{font-size:1.05rem} h3{font-size:.95rem}
+    .subtle{color:var(--muted);font-size:.92rem}
+    .grid{display:grid;gap:12px}
+    .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    @media(max-width:780px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}.wrap{padding:12px}.card{padding:14px;border-radius:14px}}
+    label{display:block;font-size:.88rem;color:var(--muted);margin-bottom:6px;font-weight:700}
+    input,textarea,button{font:inherit}
+    input[type="text"],input[type="date"],input[type="number"],textarea{
+      width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;color:var(--text);min-height:46px
+    }
+    textarea{min-height:92px;resize:vertical}
+    button{border:0;border-radius:12px;padding:12px 14px;background:var(--accent);color:#fff;cursor:pointer;min-height:46px;font-weight:700}
+    button.secondary{background:#e5e7eb;color:var(--text)}
+    button.danger{background:var(--danger)}
+    button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+    .topbar{display:flex;align-items:center;gap:12px}
+    .logo{width:44px;height:44px;border-radius:10px;background:#fff;border:1px solid var(--line);object-fit:contain}
+    .row-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .line-item{border:1px solid var(--line);border-radius:14px;padding:12px;background:#fbfcff;margin-bottom:12px}
+    .line-item-header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+    .total-box{display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:14px;background:#f8fafc;border:1px solid var(--line);font-weight:700;font-size:1.05rem}
+    .hint{font-size:.85rem;color:var(--muted);margin-top:6px}
+    .status{font-size:.9rem;color:#166534;font-weight:700;min-height:1.2em;margin-top:10px}
+    .thumbs{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));margin-top:10px}
+    .thumbs img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#fff}
+    .filebox{padding:10px;border:1px solid var(--line);border-radius:12px;width:100%;background:#fff}
+  </style>
+
+  <!-- jsPDF + AutoTable -->
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-  <script src="js/common.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.3/dist/jspdf.plugin.autotable.min.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand-group">
+  <div class="wrap">
+    <div class="card">
+      <div class="topbar">
+        <!-- Logo: lege logo.png ins Repo z.B. /assets/logo.png -->
         <img class="logo" src="assets/logo.png" alt="Max Heidegger AG" />
         <div>
-          <div class="brand-title">Spesenabrechnung</div>
-          <div class="brand-sub">PDF-Ausgabe ohne Speicherung</div>
+          <h1>Max Heidegger AG Formulare – Spesenabrechnung</h1>
+          <div class="subtle">Formular ausfüllen → Belegfotos je Position anhängen (max. 3) → PDF erstellen → PDF im Teams-Kanal „Zeiterfassung und Spesen &lt;Kürzel&gt;“ hochladen.</div>
         </div>
       </div>
-      <a class="link-btn secondary" href="index.html">Übersicht</a>
     </div>
-  </header>
 
-  <main class="wrap">
-    <section class="card">
-      <div class="section-head"><h2>Stammdaten</h2></div>
-      <div class="grid grid-4">
-        <div><label for="name">Name</label><input id="name" type="text" placeholder="z. B. Max Muster" /></div>
-        <div><label for="abteilung">Abteilung</label><input id="abteilung" type="text" placeholder="z. B. Werkstatt" /></div>
-        <div><label for="marke">Marke</label><input id="marke" type="text" placeholder="z. B. BMW" /></div>
-        <div><label for="formularDatum">Datum</label><input id="formularDatum" type="date" /></div>
-      </div>
-    </section>
-
-    <section class="card">
-      <div class="section-head">
-        <h2>Spesenpositionen</h2>
-        <button type="button" id="addRowBtn">Weitere Position</button>
-      </div>
-      <div id="items"></div>
-      <div class="total-box"><span>Total Spesen</span><span><span id="total">0.00</span> CHF</span></div>
-      <small class="hint">Maximal 4 Positionen. Pro Position können bis zu 3 Belegbilder angehängt werden (nur Bilder).</small>
-    </section>
-
-    <section class="card">
-      <div class="section-head"><h2>Zusatzangaben</h2></div>
-      <div class="grid grid-3">
-        <div>
-          <label>Verrechnen</label>
-          <div class="inline-options">
-            <label><input type="radio" name="verrechnen" value="Nein" checked /> Nein</label>
-            <label><input type="radio" name="verrechnen" value="Ja" /> Ja</label>
+    <form id="expenseForm">
+      <div class="card">
+        <h2>Stammdaten</h2>
+        <div class="grid grid-4">
+          <div>
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" placeholder="z. B. Max Muster" />
+          </div>
+          <div>
+            <label for="kuerzel">Kürzel</label>
+            <input id="kuerzel" name="kuerzel" type="text" placeholder="z. B. DEN" />
+            <div class="hint">Empfohlen (für Dateiname & Kanal). Großbuchstaben.</div>
+          </div>
+          <div>
+            <label for="abteilung">Abteilung</label>
+            <input id="abteilung" name="abteilung" type="text" placeholder="z. B. WERK" />
+          </div>
+          <div>
+            <label for="formularDatum">Datum</label>
+            <input id="formularDatum" name="formularDatum" type="date" />
           </div>
         </div>
-        <div><label for="kartenNr">Karten Nr.</label><input id="kartenNr" type="text" /></div>
-        <div><label for="visum">Visum</label><input id="visum" type="text" /></div>
       </div>
-      <div class="grid grid-2" style="margin-top:12px;">
-        <div><label for="betragErhalten">Betrag erhalten</label><input id="betragErhalten" type="number" min="0" step="0.01" placeholder="0.00" /></div>
-        <div><label for="bemerkung">Bemerkung</label><textarea id="bemerkung" placeholder="Optional"></textarea></div>
-      </div>
-    </section>
 
-    <section class="card">
-      <div class="page-actions">
-        <button type="button" id="pdfBtn">PDF erstellen</button>
-        <button type="button" class="ghost" id="resetBtn">Formular leeren</button>
-      </div>
-      <div id="status" class="status"></div>
-      <div class="footer-note">PDF wird lokal im Browser erzeugt. Belegbilder werden in die PDF eingebettet.</div>
-    </section>
-  </main>
+      <div class="card">
+        <div class="line-item-header">
+          <h2>Spesenpositionen</h2>
+          <button type="button" id="addRowBtn">Weitere Position</button>
+        </div>
 
-  <template id="rowTpl">
-    <div class="item-row">
-      <div class="item-row-head">
-        <strong>Position <span class="row-index"></span></strong>
-        <button type="button" class="danger removeBtn">Entfernen</button>
+        <div id="itemsContainer"></div>
+
+        <div class="total-box">
+          <span>Total Spesen</span>
+          <span><span id="totalAmount">0.00</span> CHF</span>
+        </div>
+
+        <div class="hint" style="margin-top:10px;">
+          Pro Position können bis zu <strong>3 Belegfotos</strong> ausgewählt werden. Nur Bilder (JPG/PNG/HEIC/WebP). PDFs bitte separat in Teams hochladen.
+        </div>
       </div>
+
+      <div class="card">
+        <h2>Verrechnung / Zusatzangaben</h2>
+        <div class="grid grid-3">
+          <div>
+            <label>Verrechnen</label>
+            <div>
+              <label style="display:inline-flex;align-items:center;margin-right:14px;font-weight:400;color:var(--text);">
+                <input type="radio" name="verrechnen" value="nein" checked /> nein
+              </label>
+              <label style="display:inline-flex;align-items:center;font-weight:400;color:var(--text);">
+                <input type="radio" name="verrechnen" value="ja" /> ja
+              </label>
+            </div>
+          </div>
+          <div>
+            <label for="kartenNr">Karten Nr.</label>
+            <input id="kartenNr" name="kartenNr" type="text" />
+          </div>
+          <div>
+            <label for="visum">Visum</label>
+            <input id="visum" name="visum" type="text" />
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-top:12px;">
+          <div>
+            <label for="betragErh">Betrag erhalten</label>
+            <input id="betragErh" name="betragErh" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
+          </div>
+          <div>
+            <label for="bemerkung">Bemerkung</label>
+            <textarea id="bemerkung" name="bemerkung" placeholder="Optional"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-actions">
+          <button type="button" id="pdfBtn">PDF erstellen</button>
+          <button type="button" class="ghost" id="clearBtn">Formular leeren</button>
+          <a class="ghost" href="index.html" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:12px 14px;border-radius:12px;border:1px solid var(--line);color:var(--text);min-height:46px;font-weight:700;">Zur Übersicht</a>
+        </div>
+        <div class="status" id="status"></div>
+      </div>
+    </form>
+  </div>
+
+  <template id="lineItemTemplate">
+    <div class="line-item">
+      <div class="line-item-header">
+        <h3>Position <span class="row-number"></span></h3>
+        <button type="button" class="danger remove-row-btn">Entfernen</button>
+      </div>
+
       <div class="grid grid-4">
-        <div><label>Datum</label><input type="date" class="i-date" /></div>
-        <div><label>Bezeichnung</label><input type="text" class="i-desc" placeholder="z. B. Parkgebühr" /></div>
-        <div><label>Teilnehmer</label><input type="text" class="i-part" placeholder="Optional" /></div>
-        <div><label>Betrag CHF</label><input type="number" class="i-amount" min="0" step="0.01" placeholder="0.00" /></div>
+        <div>
+          <label>Datum</label>
+          <input type="date" class="item-date" />
+        </div>
+        <div>
+          <label>Bezeichnung</label>
+          <input type="text" class="item-desc" placeholder="z. B. OSTWIND Jahresabo" />
+        </div>
+        <div>
+          <label>Teilnehmer</label>
+          <input type="text" class="item-participant" placeholder="Optional" />
+        </div>
+        <div>
+          <label>Betrag CHF</label>
+          <input type="number" class="item-amount" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
+        </div>
       </div>
+
       <div style="margin-top:12px;">
-        <label>Belegbilder (max. 3)</label>
-        <input class="file-input i-files" type="file" accept="image/*" multiple />
-        <div class="preview-grid i-preview"></div>
-        <small class="hint">Nur Bilder (JPG/PNG/HEIC). PDFs bitte separat einreichen.</small>
+        <label>Belegfotos (max. 3)</label>
+        <input type="file" class="item-receipts filebox" accept="image/*" multiple />
+        <div class="hint">Nur Bilder. PDFs bitte separat in Teams hochladen.</div>
+        <div class="thumbs"></div>
       </div>
     </div>
   </template>
 
   <script>
-    const H = window.HeideggerForms;
-    const items = H.byId('items');
-    const rowTpl = H.byId('rowTpl');
-    const totalEl = H.byId('total');
-    const statusEl = H.byId('status');
-    const pdfBtn = H.byId('pdfBtn');
+    const { jsPDF } = window.jspdf;
 
-    const MAX_ROWS = 4;
-    const MAX_IMAGES_PER_ROW = 3;
+    const MAX_POSITIONS = 8;
+    const MAX_IMAGES_PER_POSITION = 3;
 
-    function reindex() {
-      const rows = [...document.querySelectorAll('.item-row')];
-      rows.forEach((row, i) => row.querySelector('.row-index').textContent = i + 1);
+    const itemsContainer = document.getElementById('itemsContainer');
+    const lineItemTemplate = document.getElementById('lineItemTemplate');
+    const totalAmountEl = document.getElementById('totalAmount');
+    const statusEl = document.getElementById('status');
 
-      rows.forEach((row) => {
-        const btn = row.querySelector('.removeBtn');
-        const disabled = rows.length === 1;
-        btn.disabled = disabled;
+    function setStatus(msg) {
+      statusEl.textContent = msg || '';
+      if (msg) setTimeout(() => { if (statusEl.textContent === msg) statusEl.textContent = ''; }, 2500);
+    }
+
+    function formatMoney(value) {
+      const num = Number(value || 0);
+      return num.toFixed(2);
+    }
+
+    function sanitizeFilePart(s) {
+      return (s || '')
+        .trim()
+        .replace(/\s+/g, '-')
+        .replace(/[^a-zA-Z0-9_-]/g, '')
+        .slice(0, 40);
+    }
+
+    function ymd(dateStr) {
+      if (dateStr) return dateStr; // YYYY-MM-DD
+      const d = new Date();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${d.getFullYear()}-${mm}-${dd}`;
+    }
+
+    function buildSpesenFileName() {
+      const kuerzel = document.getElementById('kuerzel').value;
+      const name = document.getElementById('name').value;
+      const date = document.getElementById('formularDatum').value;
+
+      const who = sanitizeFilePart(kuerzel || name || 'Unbekannt');
+      return `Spesen_${who}_${ymd(date)}.pdf`;
+    }
+
+    function updateRowNumbers() {
+      document.querySelectorAll('.line-item').forEach((row, idx) => {
+        row.querySelector('.row-number').textContent = idx + 1;
       });
-
-      const addBtn = H.byId('addRowBtn');
-      addBtn.disabled = rows.length >= MAX_ROWS;
     }
 
     function updateTotal() {
       let total = 0;
-      document.querySelectorAll('.i-amount').forEach(el => total += Number(el.value || 0));
-      totalEl.textContent = H.formatMoney(total);
+      document.querySelectorAll('.item-amount').forEach(input => {
+        total += Number(input.value || 0);
+      });
+      totalAmountEl.textContent = formatMoney(total);
     }
 
-    function clearPreview(previewEl){ previewEl.innerHTML = ''; }
-
-    function limitFilesTo3(inputEl){
-      if (!inputEl.files) return;
-      const files = [...inputEl.files].filter(f => (f.type || '').startsWith('image/'));
-      const limited = files.slice(0, MAX_IMAGES_PER_ROW);
-      // Can't programmatically set FileList reliably; we just warn and preview first 3.
-      // For clarity, we render only first 3 and ignore the rest in PDF.
-      inputEl._mhLimitedFiles = limited;
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
     }
 
-    async function renderPreviewForRow(row){
-      const inputEl = row.querySelector('.i-files');
-      const previewEl = row.querySelector('.i-preview');
-      clearPreview(previewEl);
-      limitFilesTo3(inputEl);
-      const files = inputEl._mhLimitedFiles || [];
-      for (const f of files){
-        const data = await H.collectImageData({ files: [f] });
+    async function compressImageToJpegDataUrl(file, maxW = 1280, quality = 0.82) {
+      const src = await fileToDataUrl(file);
+      const img = await new Promise((res, rej) => {
+        const i = new Image();
+        i.onload = () => res(i);
+        i.onerror = rej;
+        i.src = src;
+      });
+
+      const scale = Math.min(1, maxW / img.width);
+      const w = Math.round(img.width * scale);
+      const h = Math.round(img.height * scale);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+
+      return canvas.toDataURL('image/jpeg', quality);
+    }
+
+    async function handleReceiptsInput(receiptsInput, thumbsEl, rowEl) {
+      const files = Array.from(receiptsInput.files || []);
+      const imageFiles = files.filter(f => (f.type || '').startsWith('image/')).slice(0, MAX_IMAGES_PER_POSITION);
+
+      thumbsEl.innerHTML = '';
+      rowEl._receiptImages = [];
+
+      for (const f of imageFiles) {
+        const jpeg = await compressImageToJpegDataUrl(f);
+        rowEl._receiptImages.push(jpeg);
+
         const img = document.createElement('img');
-        img.src = data[0].dataUrl;
-        img.alt = f.name;
-        previewEl.appendChild(img);
+        img.src = jpeg;
+        img.alt = 'Belegfoto';
+        thumbsEl.appendChild(img);
+      }
+
+      if (files.length > MAX_IMAGES_PER_POSITION) {
+        setStatus(`Hinweis: Es werden nur die ersten ${MAX_IMAGES_PER_POSITION} Bilder pro Position übernommen.`);
       }
     }
 
-    function addRow() {
-      if (document.querySelectorAll('.item-row').length >= MAX_ROWS) return;
-      const node = rowTpl.content.cloneNode(true);
-      const row = node.querySelector('.item-row');
+    function addRow(data = {}) {
+      const currentCount = document.querySelectorAll('.line-item').length;
+      if (currentCount >= MAX_POSITIONS) {
+        setStatus(`Maximal ${MAX_POSITIONS} Positionen erlaubt.`);
+        return;
+      }
 
-      row.querySelectorAll('input.i-date,input.i-desc,input.i-part,input.i-amount').forEach(el => {
-        el.addEventListener('input', updateTotal);
+      const clone = lineItemTemplate.content.cloneNode(true);
+      const row = clone.querySelector('.line-item');
+
+      const date = row.querySelector('.item-date');
+      const desc = row.querySelector('.item-desc');
+      const participant = row.querySelector('.item-participant');
+      const amount = row.querySelector('.item-amount');
+      const removeBtn = row.querySelector('.remove-row-btn');
+
+      const receipts = row.querySelector('.item-receipts');
+      const thumbs = row.querySelector('.thumbs');
+
+      date.value = data.date || '';
+      desc.value = data.desc || '';
+      participant.value = data.participant || '';
+      amount.value = data.amount ?? '';
+
+      row._receiptImages = [];
+
+      [date, desc, participant, amount].forEach(el => el.addEventListener('input', updateTotal));
+
+      receipts.addEventListener('change', async () => {
+        await handleReceiptsInput(receipts, thumbs, row);
       });
 
-      row.querySelector('.removeBtn').addEventListener('click', () => {
-        if (document.querySelectorAll('.item-row').length === 1) return;
+      removeBtn.addEventListener('click', () => {
+        const rows = document.querySelectorAll('.line-item');
+        if (rows.length <= 1) return;
         row.remove();
-        reindex();
+        updateRowNumbers();
         updateTotal();
+        refreshRemoveButtons();
       });
 
-      row.querySelector('.i-files').addEventListener('change', () => {
-        renderPreviewForRow(row);
-      });
-
-      items.appendChild(row);
-      reindex();
+      itemsContainer.appendChild(row);
+      updateRowNumbers();
       updateTotal();
+      refreshRemoveButtons();
     }
 
-    function resetForm() {
+    function refreshRemoveButtons() {
+      const rows = document.querySelectorAll('.line-item');
+      rows.forEach(r => {
+        const btn = r.querySelector('.remove-row-btn');
+        btn.disabled = rows.length <= 1;
+        btn.style.opacity = rows.length <= 1 ? '0.55' : '1';
+        btn.style.cursor = rows.length <= 1 ? 'not-allowed' : 'pointer';
+      });
+    }
+
+    function getFormData() {
+      const items = [...document.querySelectorAll('.line-item')].map(row => ({
+        date: row.querySelector('.item-date').value,
+        desc: row.querySelector('.item-desc').value,
+        participant: row.querySelector('.item-participant').value,
+        amount: row.querySelector('.item-amount').value,
+        receiptImages: Array.isArray(row._receiptImages) ? row._receiptImages.slice(0, MAX_IMAGES_PER_POSITION) : []
+      }));
+
+      return {
+        name: document.getElementById('name').value,
+        kuerzel: document.getElementById('kuerzel').value,
+        abteilung: document.getElementById('abteilung').value,
+        formularDatum: document.getElementById('formularDatum').value,
+        verrechnen: document.querySelector('input[name="verrechnen"]:checked')?.value || 'nein',
+        kartenNr: document.getElementById('kartenNr').value,
+        visum: document.getElementById('visum').value,
+        betragErh: document.getElementById('betragErh').value,
+        bemerkung: document.getElementById('bemerkung').value,
+        items
+      };
+    }
+
+    function clearForm() {
       if (!confirm('Formular wirklich leeren?')) return;
-      document.querySelectorAll('input:not([type="radio"]), textarea').forEach(el => {
-        if (el.type === 'file') el.value = '';
-        else el.value = '';
-      });
-      document.querySelector('input[name="verrechnen"][value="Nein"]').checked = true;
-      items.innerHTML = '';
+      document.getElementById('expenseForm').reset();
+      itemsContainer.innerHTML = '';
       addRow();
-      H.showStatus(statusEl, 'Formular geleert.');
+      updateTotal();
+      setStatus('Formular geleert.');
     }
 
-    function collectRows(){
-      return [...document.querySelectorAll('.item-row')].map(row => {
-        const inputEl = row.querySelector('.i-files');
-        limitFilesTo3(inputEl);
-        return {
-          datum: row.querySelector('.i-date').value,
-          text: row.querySelector('.i-desc').value,
-          teilnehmer: row.querySelector('.i-part').value,
-          betrag: row.querySelector('.i-amount').value,
-          files: inputEl._mhLimitedFiles || []
-        };
-      });
+    function drawHeader(doc, meta) {
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const margin = 14;
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(16);
+      doc.text('Spesenabrechnung', margin, 18);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.text(`Max Heidegger AG`, pageWidth - margin, 18, { align: 'right' });
+
+      doc.setDrawColor(120);
+      doc.line(margin, 22, pageWidth - margin, 22);
+
+      doc.setFontSize(10);
+      const y = 30;
+      const colW = (pageWidth - margin*2) / 4;
+
+      const cells = [
+        ['Name', meta.name],
+        ['Abteilung', meta.abteilung],
+        ['Kürzel', meta.kuerzel],
+        ['Datum', meta.formularDatum]
+      ];
+
+      doc.setFont('helvetica', 'bold');
+      cells.forEach((c, i) => doc.text(c[0], margin + i*colW, y));
+      doc.setFont('helvetica', 'normal');
+      cells.forEach((c, i) => doc.text(String(c[1] || ''), margin + i*colW, y + 5));
+
+      doc.line(margin, y + 8, pageWidth - margin, y + 8);
+      return y + 14;
     }
 
-    async function makePdf() {
-      pdfBtn.disabled = true;
-      H.showStatus(statusEl, 'PDF wird erstellt …');
-      try {
-        const data = {
-          name: H.byId('name').value,
-          abteilung: H.byId('abteilung').value,
-          marke: H.byId('marke').value,
-          formularDatum: H.byId('formularDatum').value,
-          verrechnen: document.querySelector('input[name="verrechnen"]:checked')?.value || 'Nein',
-          kartenNr: H.byId('kartenNr').value,
-          visum: H.byId('visum').value,
-          betragErhalten: H.byId('betragErhalten').value,
-          bemerkung: H.byId('bemerkung').value,
-          rows: collectRows()
-        };
-
-        const doc = H.getPdf();
-        let y = H.pdfHeader(doc, 'Spesenabrechnung');
-        y = H.pdfMetaTable(doc, [
-          ['Name', data.name],
-          ['Abteilung', data.abteilung],
-          ['Marke', data.marke],
-          ['Datum', data.formularDatum]
-        ], y);
-
-        H.pdfSectionTitle(doc, 'Spesenpositionen', y);
-        doc.autoTable({
-          startY: y + 3,
-          head: [['Datum', 'Bezeichnung', 'Teilnehmer', 'Betrag CHF']],
-          body: data.rows.map(r => [r.datum || '—', r.text || '—', r.teilnehmer || '—', H.formatMoney(r.betrag)]),
-          theme: 'grid',
-          headStyles: { fillColor: [17,24,39] },
-          styles: { fontSize: 9, cellPadding: 2.5 },
-          foot: [['', '', 'Total', H.formatMoney(totalEl.textContent)]],
-          footStyles: { fillColor: [243,244,246], textColor: [17,24,39], fontStyle: 'bold' }
-        });
-
-        let nextY = doc.lastAutoTable.finalY + 8;
-        nextY = H.pdfMetaTable(doc, [
-          ['Verrechnen', data.verrechnen],
-          ['Karten Nr.', data.kartenNr],
-          ['Visum', data.visum],
-          ['Betrag erhalten', data.betragErhalten ? `${H.formatMoney(data.betragErhalten)} CHF` : '—'],
-          ['Bemerkung', data.bemerkung]
-        ], nextY);
-
-        // Belege pro Position
-        for (let i = 0; i < data.rows.length; i++) {
-          const r = data.rows[i];
-          if (!r.files.length) continue;
-          const imageData = [];
-          for (const f of r.files) {
-            const arr = await H.collectImageData({ files: [f] });
-            if (arr[0]) imageData.push(arr[0]);
-          }
-          if (!imageData.length) continue;
-          nextY += 4;
-          H.pdfSectionTitle(doc, `Belegbilder Position ${i + 1}`, nextY);
-          nextY = await H.addImagesToPdf(doc, imageData, nextY + 4);
-        }
-
-        H.savePdf(doc, 'spesenabrechnung');
-        H.showStatus(statusEl, 'PDF erstellt.');
-      } catch (err) {
-        console.error(err);
-        H.showStatus(statusEl, 'PDF konnte nicht erstellt werden.');
-      } finally {
-        pdfBtn.disabled = false;
+    function ensurePageSpace(doc, y, needed) {
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const marginBottom = 14;
+      if (y + needed > pageHeight - marginBottom) {
+        doc.addPage();
+        return 20;
       }
+      return y;
     }
 
-    H.byId('addRowBtn').addEventListener('click', addRow);
-    H.byId('pdfBtn').addEventListener('click', makePdf);
-    H.byId('resetBtn').addEventListener('click', resetForm);
+    function addImagesGrid(doc, images, startY, label) {
+      if (!images || !images.length) return startY;
+
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const margin = 14;
+      const gap = 6;
+
+      let y = startY;
+      y = ensurePageSpace(doc, y, 12);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.text(label, margin, y);
+      y += 6;
+
+      const cols = 3;
+      const usableW = pageWidth - margin*2;
+      const boxW = (usableW - gap*(cols-1)) / cols;
+      const boxH = boxW;
+
+      let i = 0;
+      while (i < images.length) {
+        y = ensurePageSpace(doc, y, boxH + 8);
+        for (let c = 0; c < cols && i < images.length; c++, i++) {
+          const x = margin + c*(boxW + gap);
+
+          doc.setDrawColor(180);
+          doc.rect(x, y, boxW, boxH);
+
+          const pad = 2;
+          const imgX = x + pad;
+          const imgY = y + pad;
+          const imgW = boxW - pad*2;
+          const imgH = boxH - pad*2;
+          try {
+            doc.addImage(images[i], 'JPEG', imgX, imgY, imgW, imgH);
+          } catch (e) {}
+        }
+        y += boxH + 8;
+      }
+      return y;
+    }
+
+    function buildPdf() {
+      const data = getFormData();
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+
+      const startY = drawHeader(doc, data);
+
+      const rows = data.items.map((it) => ([
+        it.date || '',
+        it.desc || '',
+        it.participant || '',
+        formatMoney(it.amount || 0)
+      ]));
+
+      doc.autoTable({
+        startY,
+        head: [['Datum', 'Bezeichnung', 'Teilnehmer', 'Betrag CHF']],
+        body: rows.length ? rows : [['','','','']],
+        styles: { font: 'helvetica', fontSize: 10, cellPadding: 2.2 },
+        headStyles: { fillColor: [230,230,230], textColor: 20, fontStyle: 'bold' },
+        columnStyles: { 0: { cellWidth: 28 }, 2: { cellWidth: 42 }, 3: { cellWidth: 28, halign: 'right' } }
+      });
+
+      let y = doc.lastAutoTable.finalY + 6;
+
+      y = ensurePageSpace(doc, y, 12);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Total Spesen', 14, y);
+      doc.text(`${formatMoney(totalAmountEl.textContent)} CHF`, 196, y, { align: 'right' });
+      y += 8;
+
+      y = ensurePageSpace(doc, y, 24);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(10);
+      doc.text(`Verrechnen: ${data.verrechnen}`, 14, y);
+      doc.text(`Karten Nr.: ${data.kartenNr || ''}`, 70, y);
+      doc.text(`Visum: ${data.visum || ''}`, 140, y);
+      y += 6;
+      doc.text(`Betrag erhalten: ${data.betragErh ? formatMoney(data.betragErh) + ' CHF' : ''}`, 14, y);
+      y += 8;
+
+      if (data.bemerkung) {
+        y = ensurePageSpace(doc, y, 20);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Bemerkung', 14, y);
+        y += 6;
+        doc.setFont('helvetica', 'normal');
+        const lines = doc.splitTextToSize(String(data.bemerkung), 180);
+        doc.text(lines, 14, y);
+        y += lines.length * 5 + 2;
+      }
+
+      data.items.forEach((it, idx) => {
+        const imgs = it.receiptImages || [];
+        if (!imgs.length) return;
+
+        y = ensurePageSpace(doc, y, 18);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(11);
+        doc.text(`Belege – Position ${idx + 1}`, 14, y);
+        y += 4;
+
+        const label = `${it.desc || 'Belegfotos'} (max. ${MAX_IMAGES_PER_POSITION})`;
+        y = addImagesGrid(doc, imgs, y, label);
+        y += 2;
+      });
+
+      const fileName = buildSpesenFileName();
+      doc.save(fileName);
+      setStatus('PDF erstellt.');
+    }
+
+    document.getElementById('addRowBtn').addEventListener('click', () => addRow());
+    document.getElementById('clearBtn').addEventListener('click', clearForm);
+    document.getElementById('pdfBtn').addEventListener('click', buildPdf);
 
     addRow();
+    updateTotal();
   </script>
 </body>
 </html>
